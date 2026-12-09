@@ -1,0 +1,55 @@
+@startuml
+!include <C4/C4_Container>
+title Діаграма контейнерів (C4, рівень 2): SearchTalent — модульний моноліт на Next.js і Supabase
+LAYOUT_TOP_DOWN()
+HIDE_STEREOTYPE()
+
+Person(гість, "Відвідувач (гість)", "Переглядає каталог і публікації")
+Person(користувач, "Зареєстрований користувач", "Портфоліо, публікації, відгуки, повідомлення")
+Person(рекрутер, "Член команди компанії", "Компанія, вакансії, розгляд відгуків")
+Person(адмін, "Адміністратор платформи", "Модерація, верифікація, аналітика")
+
+Boundary(st, "SearchTalent", "програмна система") {
+  Container(клієнт, "Веб-клієнт", "React 19, клієнтські компоненти Next.js", "Інтерфейс у браузері: форми, редактори, живі оновлення повідомлень")
+  Container(проксі, "Edge-проксі", "Next.js proxy, Vercel Edge", "Вибір мови, оновлення сесії, заголовки безпеки")
+  Container(сервер, "Серверний застосунок", "Next.js 16, Node.js 22, Vercel Functions; модульний моноліт", "SSR-сторінки, REST API, модулі бізнес-логіки")
+  Container(auth, "Сервіс автентифікації", "Supabase Auth", "Реєстрація, вхід, сесії JWT, OAuth")
+  Container(realtime, "Сервіс подій реального часу", "Supabase Realtime", "Приватні канали користувачів для нових повідомлень")
+  ContainerDb(бд, "База даних", "PostgreSQL (Supabase)", "Таблиці всіх модулів, RLS-політики, тригери, функції RPC")
+  ContainerDb(сховище, "Файлове сховище", "Cloudflare R2, Supabase Storage", "Медіа проєктів і статей, вкладення повідомлень, аватари")
+}
+
+System_Ext(gemini, "Google Gemini", "Генерація текстів")
+System_Ext(git, "GitHub / GitLab", "Репозиторії")
+System_Ext(resend, "Resend", "Доставка e-mail")
+System_Ext(giphy, "GIPHY", "Пошук GIF")
+System_Ext(cron, "Vercel Cron", "Планувальник")
+
+Rel(гість, клієнт, "Користується")
+Rel(користувач, клієнт, "Користується")
+Rel(рекрутер, клієнт, "Користується")
+Rel(адмін, клієнт, "Користується")
+Rel(клієнт, проксі, "Запитує сторінки й API", "HTTPS")
+Rel(проксі, сервер, "Передає запити", "HTTPS")
+Rel(клієнт, realtime, "Підписується на нові повідомлення", "WSS")
+Rel(клієнт, сховище, "Завантажує файли за presigned URL", "HTTPS PUT")
+Rel(сервер, auth, "Перевіряє сесію, керує акаунтами", "HTTPS/JSON")
+Rel(сервер, бд, "Читає й записує дані", "HTTPS (PostgREST, RPC)")
+Rel(realtime, бд, "Отримує зміни", "логічна реплікація PostgreSQL")
+Rel(сервер, сховище, "Видає presigned URL, видаляє файли", "HTTPS (S3 API)")
+Rel(сервер, gemini, "Генерує тексти", "HTTPS/JSON")
+Rel(сервер, git, "Імпортує репозиторії", "HTTPS, OAuth 2.0")
+Rel(сервер, resend, "Надсилає листи", "HTTPS/JSON")
+Rel(сервер, giphy, "Шукає GIF", "HTTPS/JSON")
+Rel(cron, сервер, "Запускає планові задачі", "HTTPS")
+
+skinparam legendFontColor #222222
+skinparam legendBackgroundColor #FAFAFA
+skinparam legendBorderColor #BBBBBB
+legend right
+  |<#08427B>   | особа (користувач) |
+  |<#438DD5>   | контейнер |
+  |<#999999>   | зовнішня система |
+  | - - - | межа програмної системи |
+endlegend
+@enduml

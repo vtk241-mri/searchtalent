@@ -1,0 +1,180 @@
+@startuml
+' Рис. 8. Перелічення (типи даних), на які посилаються атрибути класів моделі.
+
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #3C3C3C
+  StereotypeFontColor #777777
+}
+hide empty methods
+skinparam ranksep 25
+skinparam nodesep 30
+
+' --- колонка 1: контент ---
+enum СтатусПублікації <<Контент>> {
+  draft
+  published
+}
+enum СтатусЗапрошення <<Контент>> {
+  pending
+  accepted
+  declined
+}
+enum СтадіяПроєкту <<Контент>> {
+  planning
+  in_progress
+  completed
+  on_hold
+}
+enum ТипПитання <<Контент>> {
+  single
+  multiple
+  rating
+}
+enum ВидМедіа <<Контент>> {
+  image
+  video
+  file
+}
+
+' --- колонка 2: модерація ---
+enum СтатусМодерації <<Модерація>> {
+  approved
+  under_review
+  restricted
+  removed
+}
+enum ПріоритетСкарги <<Модерація>> {
+  normal
+  high
+  urgent
+}
+enum СтатусСкарги <<Модерація>> {
+  open
+  triaged
+  resolved
+  dismissed
+}
+enum ДжерелоДії <<Модерація>> {
+  admin
+  auto
+  report
+  system
+}
+
+' --- колонка 3: модерація ---
+enum ПричинаСкарги <<Модерація>> {
+  copyright_infringement
+  inappropriate_content
+  harmful_or_dangerous
+  sexual_content
+  harassment_or_hate
+  spam_or_scam
+  impersonation
+  other
+}
+enum ТипДіїМодерації <<Модерація>> {
+  approve
+  restore
+  send_to_review
+  restrict
+  remove
+  confirm_approved
+  update_status
+  auto_hold
+  auto_remove
+  grant_admin
+  revoke_admin
+  view_attachment
+}
+
+' --- колонка 4: найм ---
+enum РольУКомпанії <<Найм>> {
+  owner
+  admin
+  recruiter
+}
+enum ВидВакансії <<Найм>> {
+  job
+  internship
+  freelance
+  collaboration
+}
+enum СтатусВакансії <<Найм>> {
+  draft
+  published
+  closed
+  expired
+}
+enum СтатусВідгуку <<Найм>> {
+  new
+  viewed
+  shortlisted
+  rejected
+  hired
+  withdrawn
+}
+
+' --- колонка 5: повідомлення, рейтинг ---
+enum СтанРозмови <<Повідомлення>> {
+  request
+  open
+}
+enum ПеріодРейтингу <<Рейтинг>> {
+  all
+  month
+}
+
+' --- колонка 6: акаунти ---
+enum ТипСповіщення <<Акаунти>> {
+  mention
+  new_comment
+  comment_reply
+  reaction
+  new_follower
+  new_badge
+  moderation_decision
+  new_content
+  co_author_invite
+  co_author_accepted
+  co_author_declined
+  co_author_published
+  company_invite
+  company_invite_accepted
+  company_invite_declined
+  company_verified
+  company_member_left
+  company_member_removed
+  company_project_request
+  company_project_confirmed
+  company_project_declined
+  vacancy_approved
+  vacancy_expired
+  application_received
+  application_status
+  vacancy_match
+  company_contact_opened
+}
+
+' Сітка: невидимі зв'язки складають перелічення в колонки
+СтатусПублікації -[hidden]down- СтатусЗапрошення
+СтатусЗапрошення -[hidden]down- СтадіяПроєкту
+СтадіяПроєкту -[hidden]down- ТипПитання
+ТипПитання -[hidden]down- ВидМедіа
+СтатусМодерації -[hidden]down- ПріоритетСкарги
+ПріоритетСкарги -[hidden]down- СтатусСкарги
+СтатусСкарги -[hidden]down- ДжерелоДії
+ПричинаСкарги -[hidden]down- ТипДіїМодерації
+РольУКомпанії -[hidden]down- ВидВакансії
+ВидВакансії -[hidden]down- СтатусВакансії
+СтатусВакансії -[hidden]down- СтатусВідгуку
+СтанРозмови -[hidden]down- ПеріодРейтингу
+ПеріодРейтингу -[hidden]down- ТипСповіщення
+СтатусПублікації -[hidden]right- СтатусМодерації
+СтатусМодерації -[hidden]right- ПричинаСкарги
+ПричинаСкарги -[hidden]right- РольУКомпанії
+РольУКомпанії -[hidden]right- СтанРозмови
+@enduml

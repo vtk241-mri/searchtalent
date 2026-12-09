@@ -1,0 +1,353 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Lab10_Definitions" targetNamespace="https://searchtalent.example/mapz/lab10" exporter="MAPZ Lab10 bpmn-gen.js" exporterVersion="1.0">
+  <bpmn:message id="Msg_Invitation" name="Запрошення стати співавтором"/>
+  <bpmn:message id="Msg_Answer" name="Відповідь на запрошення"/>
+  <bpmn:message id="Msg_Published" name="Проєкт опубліковано"/>
+  <bpmn:message id="Msg_NewProject" name="Новий проєкт автора"/>
+  <bpmn:collaboration id="Collaboration_1">
+    <bpmn:participant id="Participant_CoAuthor" name="Співавтор" processRef="Process_CoAuthor">
+      <bpmn:participantMultiplicity id="Multiplicity_CoAuthor" minimum="1" maximum="4"/>
+    </bpmn:participant>
+    <bpmn:participant id="Participant_SearchTalent" name="SearchTalent" processRef="Process_SearchTalent"/>
+    <bpmn:participant id="Participant_Followers" name="Підписники автора"/>
+    <bpmn:messageFlow id="MF1" name="Запрошення" sourceRef="T_Invite" targetRef="SE_Invite"/>
+    <bpmn:messageFlow id="MF2" name="Прийнято / відхилено" sourceRef="EE_Answered" targetRef="IE_Answer"/>
+    <bpmn:messageFlow id="MF3" name="Проєкт опубліковано" sourceRef="T_NotifyCo" targetRef="Participant_CoAuthor"/>
+    <bpmn:messageFlow id="MF4" name="Новий проєкт автора" sourceRef="T_NotifySub" targetRef="Participant_Followers"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Process_SearchTalent" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_Author" name="Автор">
+        <bpmn:flowNodeRef>SE_Start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G_Retry</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Fill</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Reason</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EE_Hidden</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Platform" name="Платформа">
+        <bpmn:flowNodeRef>T_Rate</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G_Rate</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EE_Limit</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Validate</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G_Valid</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Error</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Clean</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_AutoMod</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G_Flag</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Hide</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Draft</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G_HasCo</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Invite</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Waiting</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G_Wait</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G_Event</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>IE_Answer</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>IE_Timer</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Record</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_TellAuthor</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G_Pending</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Revoke</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G_Join</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Publish</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P_Split</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_NotifyCo</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_NotifySub</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P_Join</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EE_Published</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="SE_Start" name="Автор відкрив форму нового проєкту">
+      <bpmn:outgoing>F01</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:exclusiveGateway id="G_Retry">
+      <bpmn:incoming>F01</bpmn:incoming>
+      <bpmn:incoming>F09</bpmn:incoming>
+      <bpmn:outgoing>F02</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="T_Fill" name="Заповнити форму, додати співавторів і надіслати">
+      <bpmn:incoming>F02</bpmn:incoming>
+      <bpmn:outgoing>F03</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="T_Reason" name="Ознайомитися з причиною приховання">
+      <bpmn:incoming>F14</bpmn:incoming>
+      <bpmn:outgoing>F15</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="EE_Hidden" name="Проєкт приховано">
+      <bpmn:incoming>F15</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="T_Rate" name="Перевірити ліміт частоти">
+      <bpmn:incoming>F03</bpmn:incoming>
+      <bpmn:outgoing>F04</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="G_Rate" name="Ліміт вичерпано (5 спроб за хв)?">
+      <bpmn:incoming>F04</bpmn:incoming>
+      <bpmn:outgoing>F05</bpmn:outgoing>
+      <bpmn:outgoing>F06</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="EE_Limit" name="Запит відхилено: забагато спроб">
+      <bpmn:incoming>F05</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="T_Validate" name="Перевірити дані проєкту">
+      <bpmn:incoming>F06</bpmn:incoming>
+      <bpmn:outgoing>F07</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="G_Valid" name="Дані коректні?">
+      <bpmn:incoming>F07</bpmn:incoming>
+      <bpmn:outgoing>F08</bpmn:outgoing>
+      <bpmn:outgoing>F10</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="T_Error" name="Повернути помилку з причиною">
+      <bpmn:incoming>F08</bpmn:incoming>
+      <bpmn:outgoing>F09</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="T_Clean" name="Очистити список співавторів">
+      <bpmn:incoming>F10</bpmn:incoming>
+      <bpmn:outgoing>F11</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:businessRuleTask id="T_AutoMod" name="Перевірити текст автомодерацією">
+      <bpmn:incoming>F11</bpmn:incoming>
+      <bpmn:outgoing>F12</bpmn:outgoing>
+    </bpmn:businessRuleTask>
+    <bpmn:exclusiveGateway id="G_Flag" name="Текст позначено?">
+      <bpmn:incoming>F12</bpmn:incoming>
+      <bpmn:outgoing>F13</bpmn:outgoing>
+      <bpmn:outgoing>F16</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="T_Hide" name="Зберегти проєкт прихованим">
+      <bpmn:incoming>F13</bpmn:incoming>
+      <bpmn:outgoing>F14</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="T_Draft" name="Зберегти чернетку «публікувати після підтверджень»">
+      <bpmn:incoming>F16</bpmn:incoming>
+      <bpmn:outgoing>F17</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="G_HasCo" name="Є співавтори?">
+      <bpmn:incoming>F17</bpmn:incoming>
+      <bpmn:outgoing>F18</bpmn:outgoing>
+      <bpmn:outgoing>F19</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sendTask id="T_Invite" name="Надіслати запрошення співавторам" messageRef="Msg_Invitation">
+      <bpmn:incoming>F18</bpmn:incoming>
+      <bpmn:outgoing>F20</bpmn:outgoing>
+      <bpmn:multiInstanceLoopCharacteristics/>
+    </bpmn:sendTask>
+    <bpmn:serviceTask id="T_Waiting" name="Повідомити автора: очікує підтверджень">
+      <bpmn:incoming>F20</bpmn:incoming>
+      <bpmn:outgoing>F21</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="G_Wait">
+      <bpmn:incoming>F21</bpmn:incoming>
+      <bpmn:incoming>F28</bpmn:incoming>
+      <bpmn:outgoing>F22</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:eventBasedGateway id="G_Event">
+      <bpmn:incoming>F22</bpmn:incoming>
+      <bpmn:outgoing>F23</bpmn:outgoing>
+      <bpmn:outgoing>F24</bpmn:outgoing>
+    </bpmn:eventBasedGateway>
+    <bpmn:intermediateCatchEvent id="IE_Answer" name="Відповідь співавтора">
+      <bpmn:incoming>F23</bpmn:incoming>
+      <bpmn:outgoing>F25</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="IE_Answer_med" messageRef="Msg_Answer"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="IE_Timer" name="Минуло 14 днів від запрошення">
+      <bpmn:incoming>F24</bpmn:incoming>
+      <bpmn:outgoing>F30</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="IE_Timer_ted">
+        <bpmn:timeDate xsi:type="bpmn:tFormalExpression">${датаЗапрошення + P14D}</bpmn:timeDate>
+      </bpmn:timerEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:serviceTask id="T_Record" name="Зафіксувати відповідь і час відповіді">
+      <bpmn:incoming>F25</bpmn:incoming>
+      <bpmn:outgoing>F26</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="T_TellAuthor" name="Повідомити автора про відповідь">
+      <bpmn:incoming>F26</bpmn:incoming>
+      <bpmn:outgoing>F27</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="G_Pending" name="Залишилися запрошення pending?">
+      <bpmn:incoming>F27</bpmn:incoming>
+      <bpmn:outgoing>F28</bpmn:outgoing>
+      <bpmn:outgoing>F29</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="T_Revoke" name="Відкликати запрошення без відповіді">
+      <bpmn:incoming>F30</bpmn:incoming>
+      <bpmn:outgoing>F31</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="G_Join">
+      <bpmn:incoming>F19</bpmn:incoming>
+      <bpmn:incoming>F29</bpmn:incoming>
+      <bpmn:incoming>F31</bpmn:incoming>
+      <bpmn:outgoing>F32</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="T_Publish" name="Опублікувати проєкт з тими, хто прийняв">
+      <bpmn:incoming>F32</bpmn:incoming>
+      <bpmn:outgoing>F33</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:parallelGateway id="P_Split">
+      <bpmn:incoming>F33</bpmn:incoming>
+      <bpmn:outgoing>F34</bpmn:outgoing>
+      <bpmn:outgoing>F35</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:sendTask id="T_NotifyCo" name="Повідомити співавторів про публікацію" messageRef="Msg_Published">
+      <bpmn:incoming>F34</bpmn:incoming>
+      <bpmn:outgoing>F36</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:sendTask id="T_NotifySub" name="Сповістити підписників автора" messageRef="Msg_NewProject">
+      <bpmn:incoming>F35</bpmn:incoming>
+      <bpmn:outgoing>F37</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:parallelGateway id="P_Join">
+      <bpmn:incoming>F36</bpmn:incoming>
+      <bpmn:incoming>F37</bpmn:incoming>
+      <bpmn:outgoing>F38</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:endEvent id="EE_Published" name="Проєкт опубліковано">
+      <bpmn:incoming>F38</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="F01" sourceRef="SE_Start" targetRef="G_Retry"/>
+    <bpmn:sequenceFlow id="F02" sourceRef="G_Retry" targetRef="T_Fill"/>
+    <bpmn:sequenceFlow id="F03" sourceRef="T_Fill" targetRef="T_Rate"/>
+    <bpmn:sequenceFlow id="F04" sourceRef="T_Rate" targetRef="G_Rate"/>
+    <bpmn:sequenceFlow id="F05" name="так" sourceRef="G_Rate" targetRef="EE_Limit"/>
+    <bpmn:sequenceFlow id="F06" name="ні" sourceRef="G_Rate" targetRef="T_Validate"/>
+    <bpmn:sequenceFlow id="F07" sourceRef="T_Validate" targetRef="G_Valid"/>
+    <bpmn:sequenceFlow id="F08" name="ні" sourceRef="G_Valid" targetRef="T_Error"/>
+    <bpmn:sequenceFlow id="F09" sourceRef="T_Error" targetRef="G_Retry"/>
+    <bpmn:sequenceFlow id="F10" name="так" sourceRef="G_Valid" targetRef="T_Clean"/>
+    <bpmn:sequenceFlow id="F11" sourceRef="T_Clean" targetRef="T_AutoMod"/>
+    <bpmn:sequenceFlow id="F12" sourceRef="T_AutoMod" targetRef="G_Flag"/>
+    <bpmn:sequenceFlow id="F13" name="так" sourceRef="G_Flag" targetRef="T_Hide"/>
+    <bpmn:sequenceFlow id="F14" sourceRef="T_Hide" targetRef="T_Reason"/>
+    <bpmn:sequenceFlow id="F15" sourceRef="T_Reason" targetRef="EE_Hidden"/>
+    <bpmn:sequenceFlow id="F16" name="ні" sourceRef="G_Flag" targetRef="T_Draft"/>
+    <bpmn:sequenceFlow id="F17" sourceRef="T_Draft" targetRef="G_HasCo"/>
+    <bpmn:sequenceFlow id="F18" name="так" sourceRef="G_HasCo" targetRef="T_Invite"/>
+    <bpmn:sequenceFlow id="F19" name="ні" sourceRef="G_HasCo" targetRef="G_Join"/>
+    <bpmn:sequenceFlow id="F20" sourceRef="T_Invite" targetRef="T_Waiting"/>
+    <bpmn:sequenceFlow id="F21" sourceRef="T_Waiting" targetRef="G_Wait"/>
+    <bpmn:sequenceFlow id="F22" sourceRef="G_Wait" targetRef="G_Event"/>
+    <bpmn:sequenceFlow id="F23" sourceRef="G_Event" targetRef="IE_Answer"/>
+    <bpmn:sequenceFlow id="F24" sourceRef="G_Event" targetRef="IE_Timer"/>
+    <bpmn:sequenceFlow id="F25" sourceRef="IE_Answer" targetRef="T_Record"/>
+    <bpmn:sequenceFlow id="F26" sourceRef="T_Record" targetRef="T_TellAuthor"/>
+    <bpmn:sequenceFlow id="F27" sourceRef="T_TellAuthor" targetRef="G_Pending"/>
+    <bpmn:sequenceFlow id="F28" name="так" sourceRef="G_Pending" targetRef="G_Wait"/>
+    <bpmn:sequenceFlow id="F29" name="ні" sourceRef="G_Pending" targetRef="G_Join"/>
+    <bpmn:sequenceFlow id="F30" sourceRef="IE_Timer" targetRef="T_Revoke"/>
+    <bpmn:sequenceFlow id="F31" sourceRef="T_Revoke" targetRef="G_Join"/>
+    <bpmn:sequenceFlow id="F32" sourceRef="G_Join" targetRef="T_Publish"/>
+    <bpmn:sequenceFlow id="F33" sourceRef="T_Publish" targetRef="P_Split"/>
+    <bpmn:sequenceFlow id="F34" sourceRef="P_Split" targetRef="T_NotifyCo"/>
+    <bpmn:sequenceFlow id="F35" sourceRef="P_Split" targetRef="T_NotifySub"/>
+    <bpmn:sequenceFlow id="F36" sourceRef="T_NotifyCo" targetRef="P_Join"/>
+    <bpmn:sequenceFlow id="F37" sourceRef="T_NotifySub" targetRef="P_Join"/>
+    <bpmn:sequenceFlow id="F38" sourceRef="P_Join" targetRef="EE_Published"/>
+  </bpmn:process>
+  <bpmn:process id="Process_CoAuthor" isExecutable="false">
+    <bpmn:startEvent id="SE_Invite" name="Запрошення отримано">
+      <bpmn:outgoing>F39</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="SE_Invite_med" messageRef="Msg_Invitation"/>
+    </bpmn:startEvent>
+    <bpmn:userTask id="T_Decide" name="Прийняти або відхилити запрошення">
+      <bpmn:incoming>F39</bpmn:incoming>
+      <bpmn:outgoing>F40</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="EE_Answered" name="Відповідь надіслано">
+      <bpmn:incoming>F40</bpmn:incoming>
+      <bpmn:messageEventDefinition id="EE_Answered_med" messageRef="Msg_Answer"/>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="F39" sourceRef="SE_Invite" targetRef="T_Decide"/>
+    <bpmn:sequenceFlow id="F40" sourceRef="T_Decide" targetRef="EE_Answered"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_1">
+      <bpmndi:BPMNShape id="Participant_CoAuthor_di" bpmnElement="Participant_CoAuthor" isHorizontal="true"><dc:Bounds x="20" y="20" width="3180" height="150"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_SearchTalent_di" bpmnElement="Participant_SearchTalent" isHorizontal="true"><dc:Bounds x="20" y="200" width="3180" height="490"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_Followers_di" bpmnElement="Participant_Followers" isHorizontal="true"><dc:Bounds x="20" y="720" width="3180" height="60"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Author_di" bpmnElement="Lane_Author" isHorizontal="true"><dc:Bounds x="50" y="200" width="3150" height="170"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Platform_di" bpmnElement="Lane_Platform" isHorizontal="true"><dc:Bounds x="50" y="370" width="3150" height="320"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SE_Start_di" bpmnElement="SE_Start"><dc:Bounds x="107" y="267" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="70" y="307" width="110" height="28"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G_Retry_di" bpmnElement="G_Retry" isMarkerVisible="true"><dc:Bounds x="180" y="260" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Fill_di" bpmnElement="T_Fill"><dc:Bounds x="260" y="245" width="120" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Reason_di" bpmnElement="T_Reason"><dc:Bounds x="1400" y="245" width="120" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EE_Hidden_di" bpmnElement="EE_Hidden"><dc:Bounds x="1547" y="267" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="1510" y="307" width="110" height="28"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Rate_di" bpmnElement="T_Rate"><dc:Bounds x="380" y="480" width="120" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G_Rate_di" bpmnElement="G_Rate" isMarkerVisible="true"><dc:Bounds x="545" y="495" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="515" y="463" width="110" height="28"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EE_Limit_di" bpmnElement="EE_Limit"><dc:Bounds x="552" y="602" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="594" y="606" width="110" height="28"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Validate_di" bpmnElement="T_Validate"><dc:Bounds x="640" y="480" width="120" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G_Valid_di" bpmnElement="G_Valid" isMarkerVisible="true"><dc:Bounds x="805" y="495" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="775" y="463" width="110" height="28"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Error_di" bpmnElement="T_Error"><dc:Bounds x="770" y="580" width="120" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Clean_di" bpmnElement="T_Clean"><dc:Bounds x="900" y="480" width="120" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_AutoMod_di" bpmnElement="T_AutoMod"><dc:Bounds x="1030" y="480" width="120" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G_Flag_di" bpmnElement="G_Flag" isMarkerVisible="true"><dc:Bounds x="1195" y="495" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="1165" y="549" width="110" height="28"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Hide_di" bpmnElement="T_Hide"><dc:Bounds x="1290" y="390" width="120" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Draft_di" bpmnElement="T_Draft"><dc:Bounds x="1290" y="480" width="120" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G_HasCo_di" bpmnElement="G_HasCo" isMarkerVisible="true"><dc:Bounds x="1455" y="495" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="1425" y="463" width="110" height="28"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Invite_di" bpmnElement="T_Invite"><dc:Bounds x="1550" y="480" width="120" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Waiting_di" bpmnElement="T_Waiting"><dc:Bounds x="1680" y="480" width="120" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G_Wait_di" bpmnElement="G_Wait" isMarkerVisible="true"><dc:Bounds x="1835" y="495" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G_Event_di" bpmnElement="G_Event"><dc:Bounds x="1925" y="495" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="IE_Answer_di" bpmnElement="IE_Answer"><dc:Bounds x="2022" y="412" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="1985" y="452" width="110" height="28"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="IE_Timer_di" bpmnElement="IE_Timer"><dc:Bounds x="2022" y="602" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="1963" y="642" width="110" height="28"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Record_di" bpmnElement="T_Record"><dc:Bounds x="2090" y="390" width="120" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_TellAuthor_di" bpmnElement="T_TellAuthor"><dc:Bounds x="2230" y="390" width="120" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G_Pending_di" bpmnElement="G_Pending" isMarkerVisible="true"><dc:Bounds x="2395" y="405" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="2365" y="459" width="110" height="28"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Revoke_di" bpmnElement="T_Revoke"><dc:Bounds x="2090" y="580" width="120" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G_Join_di" bpmnElement="G_Join" isMarkerVisible="true"><dc:Bounds x="2525" y="495" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Publish_di" bpmnElement="T_Publish"><dc:Bounds x="2620" y="480" width="120" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P_Split_di" bpmnElement="P_Split"><dc:Bounds x="2785" y="495" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_NotifyCo_di" bpmnElement="T_NotifyCo"><dc:Bounds x="2880" y="390" width="120" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_NotifySub_di" bpmnElement="T_NotifySub"><dc:Bounds x="2880" y="580" width="120" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P_Join_di" bpmnElement="P_Join"><dc:Bounds x="3035" y="495" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EE_Published_di" bpmnElement="EE_Published"><dc:Bounds x="3132" y="502" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="3095" y="542" width="110" height="28"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SE_Invite_di" bpmnElement="SE_Invite"><dc:Bounds x="1622" y="77" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="1664" y="81" width="110" height="28"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Decide_di" bpmnElement="T_Decide"><dc:Bounds x="1780" y="55" width="120" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EE_Answered_di" bpmnElement="EE_Answered"><dc:Bounds x="2022" y="77" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="2064" y="81" width="110" height="28"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F01_di" bpmnElement="F01"><di:waypoint x="143" y="285"/><di:waypoint x="180" y="285"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F02_di" bpmnElement="F02"><di:waypoint x="230" y="285"/><di:waypoint x="260" y="285"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F03_di" bpmnElement="F03"><di:waypoint x="380" y="285"/><di:waypoint x="440" y="285"/><di:waypoint x="440" y="480"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F04_di" bpmnElement="F04"><di:waypoint x="500" y="520"/><di:waypoint x="545" y="520"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F05_di" bpmnElement="F05"><di:waypoint x="570" y="545"/><di:waypoint x="570" y="602"/><bpmndi:BPMNLabel><dc:Bounds x="576" y="556" width="120" height="16"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F06_di" bpmnElement="F06"><di:waypoint x="595" y="520"/><di:waypoint x="640" y="520"/><bpmndi:BPMNLabel><dc:Bounds x="598" y="500" width="120" height="16"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F07_di" bpmnElement="F07"><di:waypoint x="760" y="520"/><di:waypoint x="805" y="520"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F08_di" bpmnElement="F08"><di:waypoint x="830" y="545"/><di:waypoint x="830" y="580"/><bpmndi:BPMNLabel><dc:Bounds x="836" y="556" width="120" height="16"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F09_di" bpmnElement="F09"><di:waypoint x="830" y="660"/><di:waypoint x="830" y="675"/><di:waypoint x="205" y="675"/><di:waypoint x="205" y="310"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F10_di" bpmnElement="F10"><di:waypoint x="855" y="520"/><di:waypoint x="900" y="520"/><bpmndi:BPMNLabel><dc:Bounds x="858" y="500" width="120" height="16"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F11_di" bpmnElement="F11"><di:waypoint x="1020" y="520"/><di:waypoint x="1030" y="520"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F12_di" bpmnElement="F12"><di:waypoint x="1150" y="520"/><di:waypoint x="1195" y="520"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F13_di" bpmnElement="F13"><di:waypoint x="1220" y="495"/><di:waypoint x="1220" y="430"/><di:waypoint x="1290" y="430"/><bpmndi:BPMNLabel><dc:Bounds x="1226" y="464" width="120" height="16"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F14_di" bpmnElement="F14"><di:waypoint x="1410" y="430"/><di:waypoint x="1460" y="430"/><di:waypoint x="1460" y="325"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F15_di" bpmnElement="F15"><di:waypoint x="1520" y="285"/><di:waypoint x="1547" y="285"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F16_di" bpmnElement="F16"><di:waypoint x="1245" y="520"/><di:waypoint x="1290" y="520"/><bpmndi:BPMNLabel><dc:Bounds x="1248" y="500" width="120" height="16"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F17_di" bpmnElement="F17"><di:waypoint x="1410" y="520"/><di:waypoint x="1455" y="520"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F18_di" bpmnElement="F18"><di:waypoint x="1505" y="520"/><di:waypoint x="1550" y="520"/><bpmndi:BPMNLabel><dc:Bounds x="1508" y="500" width="120" height="16"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F19_di" bpmnElement="F19"><di:waypoint x="1480" y="545"/><di:waypoint x="1480" y="675"/><di:waypoint x="2550" y="675"/><di:waypoint x="2550" y="545"/><bpmndi:BPMNLabel><dc:Bounds x="1486" y="560" width="120" height="16"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F20_di" bpmnElement="F20"><di:waypoint x="1670" y="520"/><di:waypoint x="1680" y="520"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F21_di" bpmnElement="F21"><di:waypoint x="1800" y="520"/><di:waypoint x="1835" y="520"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F22_di" bpmnElement="F22"><di:waypoint x="1885" y="520"/><di:waypoint x="1925" y="520"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F23_di" bpmnElement="F23"><di:waypoint x="1950" y="495"/><di:waypoint x="1950" y="430"/><di:waypoint x="2022" y="430"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F24_di" bpmnElement="F24"><di:waypoint x="1950" y="545"/><di:waypoint x="1950" y="620"/><di:waypoint x="2022" y="620"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F25_di" bpmnElement="F25"><di:waypoint x="2058" y="430"/><di:waypoint x="2090" y="430"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F26_di" bpmnElement="F26"><di:waypoint x="2210" y="430"/><di:waypoint x="2230" y="430"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F27_di" bpmnElement="F27"><di:waypoint x="2350" y="430"/><di:waypoint x="2395" y="430"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F28_di" bpmnElement="F28"><di:waypoint x="2420" y="405"/><di:waypoint x="2420" y="383"/><di:waypoint x="1860" y="383"/><di:waypoint x="1860" y="495"/><bpmndi:BPMNLabel><dc:Bounds x="2426" y="386" width="120" height="16"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F29_di" bpmnElement="F29"><di:waypoint x="2445" y="430"/><di:waypoint x="2550" y="430"/><di:waypoint x="2550" y="495"/><bpmndi:BPMNLabel><dc:Bounds x="2452" y="410" width="120" height="16"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F30_di" bpmnElement="F30"><di:waypoint x="2058" y="620"/><di:waypoint x="2090" y="620"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F31_di" bpmnElement="F31"><di:waypoint x="2210" y="620"/><di:waypoint x="2490" y="620"/><di:waypoint x="2490" y="520"/><di:waypoint x="2525" y="520"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F32_di" bpmnElement="F32"><di:waypoint x="2575" y="520"/><di:waypoint x="2620" y="520"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F33_di" bpmnElement="F33"><di:waypoint x="2740" y="520"/><di:waypoint x="2785" y="520"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F34_di" bpmnElement="F34"><di:waypoint x="2810" y="495"/><di:waypoint x="2810" y="430"/><di:waypoint x="2880" y="430"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F35_di" bpmnElement="F35"><di:waypoint x="2810" y="545"/><di:waypoint x="2810" y="620"/><di:waypoint x="2880" y="620"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F36_di" bpmnElement="F36"><di:waypoint x="3000" y="430"/><di:waypoint x="3060" y="430"/><di:waypoint x="3060" y="495"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F37_di" bpmnElement="F37"><di:waypoint x="3000" y="620"/><di:waypoint x="3060" y="620"/><di:waypoint x="3060" y="545"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F38_di" bpmnElement="F38"><di:waypoint x="3085" y="520"/><di:waypoint x="3132" y="520"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F39_di" bpmnElement="F39"><di:waypoint x="1658" y="95"/><di:waypoint x="1780" y="95"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F40_di" bpmnElement="F40"><di:waypoint x="1900" y="95"/><di:waypoint x="2022" y="95"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF1_di" bpmnElement="MF1"><di:waypoint x="1640" y="480"/><di:waypoint x="1640" y="113"/><bpmndi:BPMNLabel><dc:Bounds x="1646" y="288" width="120" height="16"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF2_di" bpmnElement="MF2"><di:waypoint x="2040" y="113"/><di:waypoint x="2040" y="412"/><bpmndi:BPMNLabel><dc:Bounds x="2046" y="288" width="120" height="16"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF3_di" bpmnElement="MF3"><di:waypoint x="2940" y="390"/><di:waypoint x="2940" y="170"/><bpmndi:BPMNLabel><dc:Bounds x="2946" y="288" width="120" height="16"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF4_di" bpmnElement="MF4"><di:waypoint x="2940" y="660"/><di:waypoint x="2940" y="720"/><bpmndi:BPMNLabel><dc:Bounds x="2946" y="688" width="120" height="16"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

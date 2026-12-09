@@ -1,0 +1,50 @@
+# Конвеєр CI/CD для git.ztu.edu.ua (Лаб. 11, SearchTalent — модуль «Найм»)
+# build → test (JUnit + JaCoCo) → deploy (тестове розгортання jar і димовий тест).
+#
+# Docker не потрібен. Завдання виконує GitLab Runner для Windows на комп'ютері студента:
+# виконавець shell, оболонка powershell (Windows PowerShell 5.1), тег windows-shell,
+# латинський builds_dir (наприклад C:\gitlab-runner\builds). Портативні JDK 21 і Maven 3.9.9
+# скрипт ci/common.ps1 один раз завантажує в ST_TOOLS. Реєстрацію runner-а описано в README.md.
+# Dockerfile і docker-compose.yml залишаються моделлю цільового розгортання (застосунок + PostgreSQL).
+
+stages: [build, test, deploy]
+
+variables:
+  ST_TOOLS: 'C:\gitlab-runner\tools'
+  REVIEW_PORT: "18080"
+
+default:
+  tags: [windows-shell]
+
+build:
+  stage: build
+  script:
+    - ./ci/build.ps1
+
+test:
+  stage: test
+  script:
+    - ./ci/test.ps1
+  coverage: '/Line coverage: (\d+\.\d+)%/'
+  artifacts:
+    when: always
+    reports:
+      junit: target/surefire-reports/TEST-*.xml
+    paths:
+      - target/site/jacoco/
+      - target/searchtalent.jar
+    expire_in: 1 week
+
+# Тестове розгортання: jar з артефактів етапу test запускається у фоні, димовий тест —
+# health, T2 (DRAFT -> OPEN), відхилений прихований шлях (409), журнал переходів.
+deploy_review:
+  stage: deploy
+  needs: [test]
+  environment:
+    name: review
+  script:
+    - ./ci/deploy.ps1
+  artifacts:
+    when: always
+    paths: [app.log, app-err.log]
+    expire_in: 1 week

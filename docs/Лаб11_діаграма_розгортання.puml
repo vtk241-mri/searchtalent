@@ -1,0 +1,58 @@
+@startuml
+' Діаграма розгортання конвеєра «модель → код → розгортання» SearchTalent, модуль «Найм» (Лаб. 11).
+' Docker на комп'ютері студента не встановлено: gitlab-runner.exe (виконавець shell) запускає завдання
+' як процеси Windows PowerShell; JDK і Maven — портативні, завантажуються конвеєром один раз.
+' Цільове розгортання (застосунок + PostgreSQL) задано моделлю Dockerfile / docker-compose.yml.
+title Розгортання: робоче місце, GitLab CI/CD без Docker і цільове середовище модуля «Найм» SearchTalent
+left to right direction
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam nodeBackgroundColor #F5F9FF
+skinparam nodeBorderColor #2F6DB5
+skinparam artifactBackgroundColor #FFFDF4
+skinparam databaseBackgroundColor #E9F6E9
+skinparam folderBackgroundColor #FFF6E8
+skinparam ArrowColor #3C3C3C
+
+cloud "Мовна модель\nШІ-агента" as LLM
+cloud "api.adoptium.net,\narchive.apache.org,\nMaven Central" as Dist
+
+node "git.ztu.edu.ua" as GitLab <<server>> {
+  artifact "Git-репозиторій\nvtk241_mri/searchtalent" as Origin
+  artifact "Конвеєр CI/CD\nbuild → test → deploy\n(звіт JUnit, покриття)" as Конвеєр
+}
+
+node "Комп'ютер студента (Windows 10)" as ПК <<device>> {
+  node "VS Code + ШІ-агент" as IDE <<executionEnvironment>> {
+    artifact "робоча копія: models/, src/, ci/,\nAGENTS.md, .gitlab-ci.yml,\nDockerfile, docker-compose.yml" as Репо
+  }
+  node "gitlab-runner.exe\nвиконавець shell, тег windows-shell" as Runner <<executionEnvironment>> {
+    node "завдання build, test\nWindows PowerShell 5.1" as MavenJob <<process>> {
+      artifact "ci/build.ps1, ci/test.ps1\nmvn verify: JUnit 5, JaCoCo,\nsearchtalent.jar" as Maven
+    }
+    node "завдання deploy_review\nWindows PowerShell 5.1" as DeployJob <<process>> {
+      artifact "ci/deploy.ps1\njava -jar searchtalent.jar :18080\nжурнал переходів у пам'яті" as Jar
+    }
+  }
+  folder "C:&#92;gitlab-runner&#92;tools\nJDK 21, Maven 3.9.9, m2" as ToolsDir
+}
+
+node "Цільовий сервер (модель:\ndocker-compose.yml)" as Target <<device>> {
+  node "контейнер app" as App <<container>> {
+    artifact "образ за Dockerfile\nsearchtalent.jar :8080" as AppJar
+  }
+  node "контейнер db" as Db <<container>> {
+    database "PostgreSQL 16\nсхема hiring" as PG
+  }
+}
+
+IDE ..> LLM : запити агента (HTTPS)
+Репо --> Origin : git push
+Origin --> Конвеєр : коміт запускає
+Runner --> Конвеєр : бере завдання,\nвідсилає журнали й артефакти
+MavenJob --> ToolsDir : JAVA_HOME, PATH
+DeployJob --> ToolsDir : java.exe
+ToolsDir ..> Dist : перший запуск:\nзавантаження
+Maven ..> Jar : артефакт jar
+AppJar --> PG : JDBC :5432
+@enduml
