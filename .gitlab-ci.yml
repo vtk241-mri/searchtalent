@@ -4,7 +4,7 @@
 # Docker не потрібен. Завдання виконує GitLab Runner для Windows на комп'ютері студента:
 # виконавець shell, оболонка powershell (Windows PowerShell 5.1), тег windows-shell,
 # латинський builds_dir (наприклад C:\gitlab-runner\builds). Портативні JDK 21 і Maven 3.9.9
-# скрипт ci/common.ps1 один раз завантажує в ST_TOOLS. Реєстрацію runner-а описано в README.md.
+# скрипт ci/common.ps1 один раз завантажує в ST_TOOLS.
 # Dockerfile і docker-compose.yml залишаються моделлю цільового розгортання (застосунок + PostgreSQL).
 
 stages: [build, test, deploy]

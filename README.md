@@ -63,25 +63,3 @@ JaCoCo у Windows не записує дані покриття, якщо шля
 | build | `build` | `ci/build.ps1` | `mvn compile` |
 | test | `test` | `ci/test.ps1` | `mvn verify`: звіт JUnit, покриття JaCoCo (`Line coverage: …%`), артефакт `searchtalent.jar` |
 | deploy | `deploy_review` | `ci/deploy.ps1` | Запуск `searchtalent.jar` у фоні на порту 18080; димовий тест: `/health`, T2 PUBLISH → OPEN, прихований шлях RESTORE → 409, журнал переходів |
-
-Docker не потрібен. Завдання виконує GitLab Runner для Windows з виконавцем shell (Windows PowerShell 5.1)
-і тегом `windows-shell`. `ci/common.ps1` під час першого запуску завантажує портативні JDK 21 і Maven 3.9.9
-в `C:\gitlab-runner\tools` (змінна `ST_TOOLS`), а далі бере їх звідти. Без змінної `DB_URL` журнал переходів
-зберігається в пам'яті. Якщо задати `DB_URL`, `DB_USER` і `DB_PASSWORD` у змінних CI/CD, застосунок пише журнал у PostgreSQL.
-
-### Налаштування runner-а
-
-1. Завантажте [`gitlab-runner-windows-amd64.exe`](https://gitlab-runner-downloads.s3.amazonaws.com/latest/binaries/gitlab-runner-windows-amd64.exe)
-   і збережіть як `C:\gitlab-runner\gitlab-runner.exe`. Git for Windows має бути в `PATH`.
-2. У проєкті відкрийте **Settings → CI/CD → Runners → New project runner**, укажіть тег `windows-shell`
-   і створіть runner. GitLab покаже токен `glrt-…`; не записуйте його в репозиторій.
-3. Зареєструйте й запустіть runner (теки збирання — з латинським шляхом):
-
-```powershell
-cd C:\gitlab-runner
-.\gitlab-runner.exe register --non-interactive --url https://git.ztu.edu.ua --token <токен glrt-…> `
-    --executor shell --shell powershell --builds-dir C:\gitlab-runner\builds --cache-dir C:\gitlab-runner\cache
-.\gitlab-runner.exe run
-```
-
-`gitlab-runner.exe run` працює, поки відкрите вікно, і прав адміністратора не потребує.
