@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SearchTalent - вакансії</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="logo" href="#/">Search<span>Talent</span></a>
+      <nav id="nav">
+        <a href="#/" data-nav="vacancies">Вакансії</a>
+        <a href="#/my" data-nav="my">Мої відгуки</a>
+        <a href="#/companies" data-nav="companies">Компанії</a>
+        <a href="#/moderation" data-nav="moderation" id="nav-moderation" hidden>Модерація</a>
+        <a href="#/inbox" data-nav="inbox">Сповіщення <b id="unread" class="badge" hidden></b></a>
+      </nav>
+      <label class="who">
+        <span>Ви:</span>
+        <select id="user"></select>
+      </label>
+    </div>
+  </header>
+
+  <div class="demo-bar">
+    <div class="demo-inner">
+      <span class="demo-tag">Демо</span>
+      <span>Дата в системі: <b id="today">…</b></span>
+      <button class="link" data-advance="30">+30 днів</button>
+      <button class="link" data-advance="61">+61 день</button>
+      <button class="link" id="daily">Щоденне обслуговування (UC41)</button>
+      <span class="muted">Користувача обирають зі списку: модуль «Акаунти» в цьому прототипі не генерувався.</span>
+    </div>
+  </div>
+
+  <main id="view" class="page"></main>
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

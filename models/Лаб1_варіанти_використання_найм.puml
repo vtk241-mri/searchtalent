@@ -1,0 +1,71 @@
+@startuml
+' Проекція 4 моделі ВВ — найм і повідомлення (курсова робота).
+' UC32–UC38 і UC41 визначено під час звірки класів з ВВ (Лаб. 2); UC42 — новий.
+' Актор «Член команди компанії» — спеціалізація «Зареєстрованого користувача» (Лаб. 9, C4-контекст).
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam ArrowColor #37474F
+skinparam nodesep 40
+skinparam ranksep 60
+skinparam usecase {
+  BackgroundColor #F2FAF2
+  BorderColor #2E7D32
+  FontColor #10301A
+}
+skinparam actor {
+  BackgroundColor #FFFFFF
+  BorderColor #2E7D32
+}
+left to right direction
+
+title Проекція 4. Компанії, вакансії, відгуки й повідомлення
+
+actor "Зареєстрований користувач" as Member
+actor "Член команди компанії" as Recruiter
+actor "Адміністратор платформи" as Admin
+
+rectangle "SearchTalent :: підсистема найму" {
+  usecase "UC32\nСтворити сторінку компанії\nй керувати командою" as UC32
+  usecase "UC33\nВерифікувати компанію" as UC33
+  usecase "UC34\nОпублікувати вакансію" as UC34
+  usecase "UC13\nПеревірити контент\nавтомодерацією" as UC13
+  usecase "UC35\nВідгукнутися\nна вакансію" as UC35
+  usecase "UC36\nРозглянути відгуки\nкандидатів" as UC36
+  usecase "UC37\nПідписатися на сповіщення\nпро вакансії" as UC37
+  usecase "UC38\nНадіслати особисте\nповідомлення" as UC38
+  usecase "UC41\nВиконати щоденне\nобслуговування" as UC41
+  usecase "UC42\nЗакрити прострочені\nвакансії" as UC42
+}
+
+actor "Resend" as Mail <<system>>
+actor "Vercel Cron" as Cron <<system>>
+
+Member <|-- Recruiter
+Member <|-- Admin
+
+Member --> UC32
+Member --> UC35
+Member --> UC37
+Member --> UC38
+Recruiter --> UC33
+Recruiter --> UC34
+Recruiter --> UC36
+Admin --> UC33
+Cron --> UC41
+
+UC33 --> Mail
+UC37 --> Mail
+
+UC34 ..> UC13 : <<include>>
+UC41 ..> UC42 : <<include>>
+UC36 <.. UC38 : <<extend>>
+
+note bottom of UC34
+  Вакансія неверифікованої компанії
+  або з підозрілим текстом іде
+  на перевірку модератору
+end note
+@enduml
